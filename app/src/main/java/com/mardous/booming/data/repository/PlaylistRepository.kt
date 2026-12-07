@@ -54,6 +54,7 @@ interface PlaylistRepository {
     fun checkPlaylistExists(playListId: Long): LiveData<Boolean>
     suspend fun playlists(): List<PlaylistEntity>
     suspend fun playlistsWithSongs(sorted: Boolean = false): List<PlaylistWithSongs>
+    fun playlistsWithSongsFlow(): Flow<List<PlaylistWithSongs>>
     suspend fun playlistWithSongs(playlistId: Long): PlaylistWithSongs
     fun playlistWithSongsObservable(playlistId: Long): LiveData<PlaylistWithSongs>
     suspend fun playlistSongs(playlistId: Long): List<SongEntity>
@@ -128,6 +129,15 @@ class RealPlaylistRepository(
                 playlistWithSongs.sorted()
             } else {
                 playlistWithSongs
+            }
+        }
+
+    override fun playlistsWithSongsFlow(): Flow<List<PlaylistWithSongs>> =
+        playlistDao.playlistsWithSongsFlow().map { playlistWithSongs ->
+            withContext(Dispatchers.Default) {
+                with(PlaylistSortMode.AllPlaylists) {
+                    playlistWithSongs.sorted()
+                }
             }
         }
 

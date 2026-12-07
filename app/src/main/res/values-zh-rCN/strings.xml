@@ -191,6 +191,12 @@
     <string name="top_tracks_label">最常播放</string>
     <string name="history_label">播放记录</string>
     <string name="not_recently_played">近期未播放</string>
+    <string name="playlist_check_label">歌单检测</string>
+    <string name="not_in_any_playlist">未加入歌单</string>
+    <string name="in_playlists_section">已加入歌单</string>
+    <string name="in_playlists_prefix">歌单：%s</string>
+    <string name="playlist_check_all_in_playlists">全部歌曲已加入歌单</string>
+    <string name="playlist_name_separator">、</string>
     <string name="play_info">播放统计</string>
     <string name="track_play_counts">曲目播放次数</string>
     <string name="song_stat_never_label">从未播放</string>
@@ -309,6 +315,9 @@
     </plurals>
     <plurals name="x_songs">
         <item quantity="other">%d 首歌曲</item>
+    </plurals>
+    <plurals name="playlist_check_unassigned_count">
+        <item quantity="other">%d 首未加入歌单</item>
     </plurals>
     <plurals name="x_albums">
         <item quantity="other">%d 张专辑</item>

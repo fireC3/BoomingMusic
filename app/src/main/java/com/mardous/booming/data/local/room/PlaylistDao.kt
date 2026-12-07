@@ -50,6 +50,10 @@ interface PlaylistDao {
     suspend fun playlistsWithSongs(): List<PlaylistWithSongs>
 
     @Transaction
+    @Query("SELECT * FROM PlaylistEntity")
+    fun playlistsWithSongsFlow(): Flow<List<PlaylistWithSongs>>
+
+    @Transaction
     @Query("SELECT * FROM PlaylistEntity WHERE playlist_id = :playlistId")
     fun playlistWithSongsObservable(playlistId: Long): LiveData<PlaylistWithSongs?>
 

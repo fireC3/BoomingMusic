@@ -29,10 +29,11 @@ enum class ContentType(@StringRes internal val titleRes: Int) {
     History(R.string.history_label),
     RecentSongs(R.string.last_added_label),
     Favorites(R.string.favorites_label),
-    NotRecentlyPlayed(R.string.not_recently_played);
+    NotRecentlyPlayed(R.string.not_recently_played),
+    PlaylistCheck(R.string.playlist_check_label);
 
     val isObservableContent: Boolean
-        get() = this == Favorites || this == History || this == TopTracks
+        get() = this == Favorites || this == History || this == TopTracks || this == PlaylistCheck
 
     val isHistoryContent: Boolean
         get() = this == History

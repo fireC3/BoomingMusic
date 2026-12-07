@@ -229,6 +229,12 @@
     <string name="top_tracks_label">Top Tracks</string>
     <string name="history_label">History</string>
     <string name="not_recently_played">Not Recently Played</string>
+    <string name="playlist_check_label">Playlist check</string>
+    <string name="not_in_any_playlist">Not in any playlist</string>
+    <string name="in_playlists_section">In playlists</string>
+    <string name="in_playlists_prefix">Playlists: %s</string>
+    <string name="playlist_check_all_in_playlists">All songs in playlists</string>
+    <string name="playlist_name_separator">", "</string>
     <string name="play_info">Play info</string>
     <string name="track_play_counts">Track Play Counts</string>
     <string name="song_stat_never_label">never played</string>
@@ -368,6 +374,10 @@
     <plurals name="x_songs">
         <item quantity="one">%d song</item>
         <item quantity="other">%d songs</item>
+    </plurals>
+    <plurals name="playlist_check_unassigned_count">
+        <item quantity="one">%d not in playlists</item>
+        <item quantity="other">%d not in playlists</item>
     </plurals>
     <plurals name="x_albums">
         <item quantity="one">%d album</item>

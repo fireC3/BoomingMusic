@@ -100,25 +100,31 @@ fun HomeTopActions(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(16.dp)
+            .padding(horizontal = 12.dp, vertical = 16.dp)
     ) {
         HomeActionButton(
             text = stringResource(R.string.top_tracks_label),
             icon = painterResource(R.drawable.ic_trending_up_24dp),
             onClick = { onActionClick(ContentType.TopTracks) },
-            modifier = Modifier.weight(.33f)
+            modifier = Modifier.weight(1f)
         )
         HomeActionButton(
             text = stringResource(R.string.last_added_label),
             icon = painterResource(R.drawable.ic_library_add_24dp),
             onClick = { onActionClick(ContentType.RecentSongs) },
-            modifier = Modifier.weight(.33f)
+            modifier = Modifier.weight(1f)
         )
         HomeActionButton(
             text = stringResource(R.string.history_label),
             icon = painterResource(R.drawable.ic_history_24dp),
             onClick = { onActionClick(ContentType.History) },
-            modifier = Modifier.weight(.33f)
+            modifier = Modifier.weight(1f)
+        )
+        HomeActionButton(
+            text = stringResource(R.string.playlist_check_label),
+            icon = painterResource(R.drawable.ic_playlist_add_check_24dp),
+            onClick = { onActionClick(ContentType.PlaylistCheck) },
+            modifier = Modifier.weight(1f)
         )
     }
 }
@@ -142,7 +148,7 @@ private fun HomeActionButton(
 
     Box(
         modifier = modifier
-            .padding(horizontal = 8.dp)
+            .padding(horizontal = 4.dp)
             .clickable(
                 onClick = onClick,
                 interactionSource = interactionSource,
@@ -158,7 +164,7 @@ private fun HomeActionButton(
                 shape = CircleShape,
                 color = color.copy(alpha = iconBackgroundAlpha),
                 contentColor = iconColor,
-                modifier = Modifier.size(72.dp)
+                modifier = Modifier.size(64.dp)
             ) {
                 Box(Modifier.fillMaxSize()) {
                     Icon(

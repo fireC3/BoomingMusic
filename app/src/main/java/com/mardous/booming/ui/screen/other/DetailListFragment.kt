@@ -52,6 +52,7 @@ import com.mardous.booming.ui.IArtistCallback
 import com.mardous.booming.ui.ISongCallback
 import com.mardous.booming.ui.adapters.album.AlbumAdapter
 import com.mardous.booming.ui.adapters.artist.ArtistAdapter
+import com.mardous.booming.ui.adapters.song.PlaylistCheckAdapter
 import com.mardous.booming.ui.adapters.song.SongAdapter
 import com.mardous.booming.ui.component.base.AbsMainActivityFragment
 import com.mardous.booming.ui.component.menu.onAlbumsMenu
@@ -59,6 +60,7 @@ import com.mardous.booming.ui.component.menu.onArtistsMenu
 import com.mardous.booming.ui.component.menu.onSongMenu
 import com.mardous.booming.ui.component.menu.onSongsMenu
 import com.mardous.booming.util.Preferences
+import kotlinx.coroutines.flow.MutableStateFlow
 
 class DetailListFragment : AbsMainActivityFragment(R.layout.fragment_detail_list), ISongCallback, IArtistCallback,
     IAlbumCallback {
@@ -71,6 +73,7 @@ class DetailListFragment : AbsMainActivityFragment(R.layout.fragment_detail_list
     private lateinit var contentType: ContentType
 
     private var songList: List<Song> = arrayListOf()
+    private val playlistCheckRefreshTrigger = MutableStateFlow(0)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -95,7 +98,7 @@ class DetailListFragment : AbsMainActivityFragment(R.layout.fragment_detail_list
     private fun setupButtons() {
         if (contentType == ContentType.Favorites || contentType == ContentType.History ||
             contentType == ContentType.TopTracks || contentType == ContentType.RecentSongs ||
-            contentType == ContentType.NotRecentlyPlayed
+            contentType == ContentType.NotRecentlyPlayed || contentType == ContentType.PlaylistCheck
         ) {
             binding.shuffleAction.setOnClickListener {
                 playerViewModel.openAndShuffleQueue(songList)
@@ -145,6 +148,7 @@ class DetailListFragment : AbsMainActivityFragment(R.layout.fragment_detail_list
             ContentType.RecentSongs -> lastAddedSongs()
             ContentType.Favorites -> loadFavoriteSongs()
             ContentType.NotRecentlyPlayed -> loadNotRecentlyPlayed()
+            ContentType.PlaylistCheck -> loadPlaylistCheck()
         }
     }
 
@@ -219,6 +223,33 @@ class DetailListFragment : AbsMainActivityFragment(R.layout.fragment_detail_list
         }
     }
 
+    private fun loadPlaylistCheck() {
+        val playlistCheckAdapter = PlaylistCheckAdapter(requireActivity(), callback = this)
+        binding.recyclerView.apply {
+            adapter = playlistCheckAdapter
+            layoutManager = linearLayoutManager()
+            createFastScroller(disablePopup = true)
+        }
+        launchAndRepeatWithViewLifecycle {
+            libraryViewModel.songsPlaylistStatusFlow(playlistCheckRefreshTrigger).collect { statuses ->
+                playlistCheckAdapter.submitList(statuses)
+                val songs = statuses.map { it.song }
+                val unassignedCount = statuses.count { !it.isInPlaylist }
+                songs(songs, R.string.empty_label)
+                binding.subtitle.text = if (songs.isNotEmpty()) {
+                    val statusSummary = if (unassignedCount > 0) {
+                        plurals(R.plurals.playlist_check_unassigned_count, unassignedCount)
+                    } else {
+                        getString(R.string.playlist_check_all_in_playlists)
+                    }
+                    buildInfoString(statusSummary, songs.playlistInfo(requireContext()))
+                } else {
+                    null
+                }
+            }
+        }
+    }
+
     private fun loadArtists(type: ContentType) {
         val artistAdapter = artistAdapter()
         val padding = dip(R.dimen.grid_item_margin)
@@ -268,7 +299,9 @@ class DetailListFragment : AbsMainActivityFragment(R.layout.fragment_detail_list
 
     override fun onMediaContentChanged() {
         super.onMediaContentChanged()
-        if (!contentType.isObservableContent) {
+        if (contentType == ContentType.PlaylistCheck) {
+            playlistCheckRefreshTrigger.value++
+        } else if (!contentType.isObservableContent) {
             loadContent()
         }
     }

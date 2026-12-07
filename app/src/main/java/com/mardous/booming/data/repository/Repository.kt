@@ -37,7 +37,9 @@ import com.mardous.booming.data.model.Genre
 import com.mardous.booming.data.model.Playlist
 import com.mardous.booming.data.model.ReleaseYear
 import com.mardous.booming.data.model.Song
+import com.mardous.booming.data.model.SongPlaylistStatus
 import com.mardous.booming.data.model.Suggestion
+import com.mardous.booming.data.model.buildSongPlaylistStatuses
 import com.mardous.booming.data.model.network.LoginParams
 import com.mardous.booming.data.model.network.LoginState
 import com.mardous.booming.data.model.network.ScrobblingResult
@@ -50,7 +52,11 @@ import com.mardous.booming.data.remote.lastfm.model.LastFmAlbum
 import com.mardous.booming.data.remote.lastfm.model.LastFmArtist
 import com.mardous.booming.data.remote.musicbrainz.model.MusicBrainzRecording
 import com.mardous.booming.data.remote.musicbrainz.model.MusicBrainzSearchResponse
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.withContext
 import java.io.File
 
 const val MAX_ITEMS_PER_CHUNK = 900
@@ -77,6 +83,7 @@ interface Repository {
     suspend fun isSongFavorite(songId: Long): Boolean
     suspend fun favoriteSongs(): List<Song>
     fun favoriteSongsFlow(): Flow<List<Song>>
+    fun songsPlaylistStatusFlow(refreshTrigger: Flow<Int> = flowOf(0)): Flow<List<SongPlaylistStatus>>
     suspend fun favoritePlaylist(): PlaylistEntity
     suspend fun checkFavoritePlaylist(): PlaylistEntity?
     suspend fun toggleFavorite(song: Song): Boolean
@@ -217,6 +224,14 @@ class RealRepository(
 
     override fun favoriteSongsFlow(): Flow<List<Song>> =
         playlistRepository.favoriteSongsFlow()
+
+    override fun songsPlaylistStatusFlow(refreshTrigger: Flow<Int>): Flow<List<SongPlaylistStatus>> =
+        combine(playlistRepository.playlistsWithSongsFlow(), refreshTrigger) { playlists, _ ->
+            withContext(Dispatchers.IO) {
+                val allSongs = songRepository.songs()
+                buildSongPlaylistStatuses(allSongs, playlists)
+            }
+        }
 
     override suspend fun favoritePlaylist(): PlaylistEntity =
         playlistRepository.favoritePlaylist()

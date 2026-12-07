@@ -62,8 +62,10 @@ import com.mardous.booming.ui.dialogs.playlists.AddToPlaylistUiState
 import com.mardous.booming.util.Preferences
 import com.mardous.booming.util.StorageUtil
 import kotlinx.coroutines.Dispatchers.IO
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -323,6 +325,9 @@ class LibraryViewModel(
     fun playCountSongsFlow() = repository.playCountSongsFlow()
 
     fun historySongsFlow() = repository.historySongsFlow()
+
+    fun songsPlaylistStatusFlow(refreshTrigger: Flow<Int> = flowOf(0)) =
+        repository.songsPlaylistStatusFlow(refreshTrigger)
 
     fun notRecentlyPlayedSongs(): LiveData<List<Song>> = liveData(IO) {
         emit(repository.notRecentlyPlayedSongs())
